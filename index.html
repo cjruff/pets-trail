@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pets Merit Badge Trail</title>
+<meta name="description" content="Mr. Ruff's Pets Merit Badge Trail for Scouts BSA.">
+<meta name="theme-color" content="#2E6A3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pets Trail">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- Pets Merit Badge Trail · Code: (c) Corey J Ruff -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* Layout: a trail map of five requirement stops; each stop opens a field-notebook page. Patch in the header fills as missions finish. */
+:root{
+  --bg:#EEF2E6; --paper:#FBFCF7; --ink:#1E2A1F; --muted:#5C6B5A; --line:#CBD5BF;
+  --forest:#2E6A3E; --forest-soft:#DCEBD9; --gold:#D99A1E; --gold-soft:#F7E7C3; --sky:#2F6F95; --warn:#A8461F;
+  --display:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --note:"Courier Prime","Courier New",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121812; --paper:#1A221B; --ink:#E7EEE2; --muted:#9DAD99; --line:#334033;
+  --forest:#7CC48D; --forest-soft:#22382A; --gold:#F0B43C; --gold-soft:#3B3019; --sky:#7FB7D9; --warn:#F08A5D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121812; --paper:#1A221B; --ink:#E7EEE2; --muted:#9DAD99; --line:#334033;
+  --forest:#7CC48D; --forest-soft:#22382A; --gold:#F0B43C; --gold-soft:#3B3019; --sky:#7FB7D9; --warn:#F08A5D; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light}
+img{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,6vw,3rem)} h2{font-size:clamp(1.6rem,4.5vw,2.2rem)} h3{font-size:1.25rem}
+p{margin:0}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:24px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.label{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.joke{font-family:var(--note);font-size:.92rem;color:var(--sky)}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px dashed var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.topin{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.topin .who{flex:1;min-width:0}
+.topin .who b{font-family:var(--display);font-weight:400;font-size:1.15rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800}
+.btn.primary{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.btn.ghost{border-color:var(--line)}
+.btn.sm{padding:6px 12px;font-size:.85rem;white-space:nowrap}
+.hdrbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:520px){.hdrbtns{flex-direction:column;gap:6px}.btn.sm{padding:5px 10px;font-size:.78rem}}
+.btn:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+
+/* welcome */
+.hero{display:grid;gap:16px;padding-top:28px}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.pet{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:12px;text-align:left;display:grid;gap:2px;color:var(--ink)}
+.pet[aria-pressed="true"]{border-color:var(--forest);background:var(--forest-soft)}
+.pet .ico{font-family:var(--display);font-size:1.6rem;color:var(--forest)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:.92rem}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],textarea{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:110px;resize:vertical;font-family:var(--note);font-size:.98rem;line-height:1.5}
+input:focus,textarea:focus{border-color:var(--forest);outline:none}
+
+/* trail map */
+.trail{position:relative;display:grid;gap:14px;padding-left:8px}
+.trail::before{content:"";position:absolute;left:35px;top:20px;bottom:20px;border-left:4px dashed var(--line)}
+.stop{position:relative;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;background:none;border:0;text-align:left;padding:0;color:var(--ink)}
+.stop .dot{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:4px solid var(--line);font-family:var(--display);font-size:1.3rem;z-index:1}
+.stop.done .dot{background:var(--gold);border-color:var(--gold);color:#1E2A1F}
+.stop.going .dot{border-color:var(--forest);color:var(--forest)}
+.stop .card{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0;display:grid;gap:2px}
+.stop:hover .card{border-color:var(--forest)}
+.stop .state{font-size:.8rem;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--forest-soft);color:var(--forest);white-space:nowrap}
+.stop.done .state{background:var(--gold-soft);color:var(--ink)}
+.stop.todo .state{background:transparent;color:var(--muted);border:1px solid var(--line)}
+@media (max-width:520px){.stop{grid-template-columns:56px 1fr}.stop .state{grid-column:2;justify-self:start}}
+
+/* notebook page */
+.page{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:20px}
+.page .head{display:grid;gap:6px}
+.official{border-left:4px solid var(--gold);padding:8px 12px;background:var(--gold-soft);border-radius:0 10px 10px 0;font-size:.92rem}
+details.official summary{cursor:pointer;font-weight:800}
+.section{display:grid;gap:10px}
+.bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--forest);border-radius:999px;transition:width .3s}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.check input{width:22px;height:22px;accent-color:var(--forest);flex:none;margin-top:2px}
+
+/* care log */
+.weeks{overflow-x:auto;border:2px solid var(--line);border-radius:12px}
+table.log{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}
+table.log th,table.log td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+table.log th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;background:var(--bg)}
+table.log td:first-child,table.log th:first-child{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.log tr.full td:first-child{color:var(--forest);font-weight:800}
+table.log input{width:20px;height:20px;accent-color:var(--forest)}
+.wkstamp{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--line);vertical-align:-1px;margin-right:6px}
+tr.full .wkstamp{background:var(--gold)}
+
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.choice{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:14px;text-align:left;color:var(--ink);display:grid;gap:4px}
+.choice[aria-pressed="true"]{border-color:var(--forest);background:var(--forest-soft)}
+.choice b{font-family:var(--display);font-weight:400;font-size:1.2rem}
+.trick{display:grid;grid-template-columns:1fr;gap:10px;align-items:end;border:2px dashed var(--line);border-radius:12px;padding:12px}
+.paws{display:flex;gap:4px;flex-wrap:wrap}
+.paws button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--muted);font-size:.75rem;font-weight:800}
+.paws button.on{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.wc{font-family:var(--note);font-variant-numeric:tabular-nums;font-weight:700}
+.wc.ok{color:var(--forest)} .wc.no{color:var(--warn)}
+.navrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+pre.summary{white-space:pre-wrap;font-family:var(--note);font-size:.9rem;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:14px;max-height:420px;overflow:auto;margin:0}
+.contact{font-family:var(--note);user-select:all}
+a.contact{color:var(--sky);font-weight:700}
+a.btn{text-decoration:none;display:inline-block}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:20}
+.credit{max-width:860px;margin:32px auto 0;display:grid;justify-items:center;gap:6px;text-align:center}
+.credit img{width:min(130px,35vw);height:auto}
+.credit p{font-size:.85rem;color:var(--muted);font-weight:600}
+.codecard{gap:12px}
+.code{font-family:var(--note);font-weight:700;font-size:1.8rem;letter-spacing:.12em;color:var(--forest)}
+.linkbox{flex:1;min-width:0;word-break:break-all;font-size:.85rem;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.savestate{display:block;font-size:.75rem;font-weight:700;color:var(--muted)}
+.savestate.bad{color:var(--warn)}
+.btn:disabled{opacity:.6;cursor:wait}
+</style>
+</head><body>
+
+<header class="top"><div class="topin">
+  <img id="hdrCat" src="data:image/webp;base64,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" alt="Scout cat logo" width="54" height="54" style="flex:none;width:54px;height:54px">
+  <div class="who"><span class="label" id="hdrLabel">Pets Merit Badge</span><b id="hdrName">Welcome, Scout</b><span class="savestate" id="saveState" aria-live="polite"></span></div>
+  <div class="hdrbtns"><button class="btn ghost sm" id="hdrLoad">Load a trail</button><button class="btn ghost sm" id="hdrMap" hidden>Trail map</button></div>
+</div></header>
+
+<main class="wrap" id="app"></main>
+<footer class="credit"><img id="footCat" alt="A cat in a Scout uniform roasting a marshmallow by a campfire" width="130" height="130"><p>Code: &copy; Corey J Ruff</p></footer>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const PETS = {
+  dog:{label:'Dog',ico:'Dg',chores:['Feed','Fresh water','Walk','Play or train','Poop patrol','Brush'],law:'In Pennsylvania, dogs 3 months and older need a dog license, renewed every year (or a lifetime license). Rabies shots are required too.',fact:'Dogs can smell about 10,000 times better than you. Your socks are not a secret.'},
+  cat:{label:'Cat',ico:'Ct',chores:['Feed','Fresh water','Scoop litter','Play time','Brush','Check claws'],law:'Pennsylvania requires rabies shots for cats 3 months and older. Check if your town has other rules.',fact:'Cats spend about two-thirds of their lives asleep. Goals.'},
+  fish:{label:'Fish',ico:'Fs',chores:['Feed','Check water temp','Check filter','Clean glass','Partial water change'],law:'Most aquarium fish have no local laws, but some species are illegal to release into ponds or streams.',fact:'Goldfish can learn to recognize the person who feeds them. Please do not walk your fish.'},
+  bird:{label:'Bird',ico:'Bd',chores:['Feed','Fresh water','Change cage liner','Out-of-cage time','Talk or sing to them'],law:'Some birds, like native wild birds, are illegal to keep. Store-bought parakeets and cockatiels are fine.',fact:'Parrots can live 50+ years. Your bird may outlive your homework.'},
+  small:{label:'Small pet',ico:'Sm',chores:['Feed','Fresh water','Spot-clean cage','Gentle handling','Exercise time','Full cage clean'],law:'Hamsters, guinea pigs and rabbits usually have no license rules, but some apartments limit pets.',fact:'A guinea pig that jumps straight up when happy is "popcorning." Yes, really.'},
+  reptile:{label:'Reptile',ico:'Rp',chores:['Feed','Water or misting','Check heat & temp','Spot clean','Handle gently'],law:'Some reptiles need a permit in Pennsylvania, and some (like certain venomous snakes) are not allowed. Check before you buy.',fact:'Many lizards can drop their tails to escape danger, then grow new ones.'},
+  other:{label:'Something else',ico:'??',chores:['Feed','Fresh water','Clean habitat','Spend time together'],law:'Ask a parent to help you check your town or county website for rules about your kind of pet.',fact:'If your pet is a Llama, Mr. Ruff would very much like a photo.'}
+};
+const WEEKS = 17;
+
+const MISSIONS = [
+  {id:'m1',req:1,title:'Four-Month Care Quest',blurb:'Take care of your pet for 4 months and keep a care log.'},
+  {id:'m2',req:2,title:'Pet Expert Report',blurb:'Write 200+ words about care, food, home, fun facts and local laws.'},
+  {id:'m3',req:3,title:'Book Detective',blurb:'Read a book or pamphlet about your kind of pet.'},
+  {id:'m4',req:4,title:'Show or Tricks',blurb:'Show your pet in a pet show, or teach 3 tricks.'},
+  {id:'m5',req:5,title:'Future Paths',blurb:'Explore a pet career, or a pet hobby.'}
+];
+
+const blank = ()=>({scout:{name:'',troop:'',bsaId:'',pets:[],otherKind:'',petName:'',email:'',parentEmail:''},
+  m1:{approved:false,smApproved:false,start:'',log:{},otherNotes:'',kind:['','','']},
+  m2:{others:'',care:'',feeding:'',housing:'',facts:'',why:'',laws:''},
+  m3:{title:'',source:'',n1:'',n2:'',n3:'',approved:false},
+  m4:{choice:'',showName:'',showDate:'',showWhat:'',tricks:[{name:'',steps:'',s:0},{name:'',steps:'',s:0},{name:'',steps:'',s:0}]},
+  m5:{choice:'',topic:'',training:'',costs:'',money:'',duties:'',orgs:'',goalShort:'',goalLong:'',why:''},
+  parent:{name:'',care:false,safe:false,email:'',phone:'',comments:'',appFeedback:'',date:''},
+  meta:{submittedAt:''}});
+
+/* ---------- saving: this device + Mr. Ruff's Google Sheet ---------- */
+/* Mr. Ruff's Google Apps Script back end (the /exec link from Deploy > Manage deployments). */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzZH_X0-BeZm7LOTiBMdZKM8EZmzEC5mNYMu1zSDLab7W6mzn84YZCuXZDs39zq0qNR/exec';
+const BOOT = {trail:new URLSearchParams(location.search).get('trail')||'', url:location.origin+location.pathname};
+const LS_STATE='petsTrail', LS_CODE='petsTrailCode';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+function merge(base,src){if(!isObj(src))return base;const out=Object.assign({},src);for(const k in base){out[k]=isObj(base[k])?merge(base[k],src[k]):(k in src&&src[k]!=null?src[k]:base[k])}return out}
+function normalize(o){const s=merge(blank(),o);if(s.scout.pet&&!(s.scout.pets||[]).length)s.scout.pets=[s.scout.pet];delete s.scout.pet;if(!Array.isArray(s.scout.pets))s.scout.pets=[];return s}
+const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+const fmtCode=c=>c.length===8?c.slice(0,4)+'-'+c.slice(4):c;
+let CODE=cleanCode(BOOT.trail)||cleanCode(lsGet(LS_CODE));
+let S=blank();
+if(CODE&&CODE===cleanCode(lsGet(LS_CODE))){try{S=normalize(JSON.parse(lsGet(LS_STATE)||'null'))}catch(e){}}
+let view='welcome';
+
+function saveLocal(){lsSet(LS_STATE,JSON.stringify(S));lsSet(LS_CODE,CODE);syncUrl()}
+/* Talks to the Apps Script back end. Plain-text POST = no CORS preflight; no cookies = no Google multi-account trouble. */
+async function call(fn,...args){
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),credentials:'omit',redirect:'follow'});
+  if(!r.ok)throw new Error('Server error '+r.status);
+  const out=await r.json();
+  if(out&&out.__error)throw new Error(out.__error);
+  return out}
+/* Keep ?trail=CODE in the address bar so "Add to Home Screen" opens this Scout's trail. */
+function syncUrl(){try{const u=new URL(location.href);CODE?u.searchParams.set('trail',CODE):u.searchParams.delete('trail');history.replaceState(null,'',u)}catch(e){}}
+let saveTimer=null,saving=false,dirty=false,lastFailed=false;
+function setSave(t,bad){const e=document.getElementById('saveState');if(!e)return;e.textContent=t;e.classList.toggle('bad',!!bad)}
+function save(){saveLocal();if(!CODE)return;dirty=true;setSave('Saving…');clearTimeout(saveTimer);saveTimer=setTimeout(flush,lastFailed?10000:1200)}
+async function flush(){clearTimeout(saveTimer);if(!CODE||saving||!dirty)return;saving=true;dirty=false;
+  try{const r=await call('saveTrail',CODE,JSON.stringify(S),summaryRow());
+    if(r&&r.ok){lastFailed=false;setSave(dirty?'Saving…':'Saved ✓')}
+    else{lastFailed=true;setSave((r&&r.error)||'Not saved',true);if(!r||r.error_code!=='not_found')dirty=true}}
+  catch(e){lastFailed=true;dirty=true;setSave('Not saved yet. Check your internet.',true)}
+  saving=false;if(dirty)saveTimer=setTimeout(flush,lastFailed?10000:1200)}
+window.addEventListener('beforeunload',e=>{if(dirty||saving){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const words=s=>(String(s||'').trim().match(/\S+/g)||[]).length;
+function getP(p){return p.split('.').reduce((o,k)=>o?.[k],S)}
+function setP(p,v){const ks=p.split('.');let o=S;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks.at(-1)]=v;save()}
+const petTypes=()=>S.scout.pets.length?S.scout.pets:['other'];
+const kindLabel=k=>k==='other'?(S.scout.otherKind.trim()||'Something else'):PETS[k].label;
+const pet=()=>({label:petTypes().map(kindLabel).join(' & '),chores:[...new Set(petTypes().flatMap(k=>PETS[k].chores)),'Other'],law:petTypes().map(k=>PETS[k].law).join(' '),fact:petTypes().map(k=>PETS[k].fact).join(' ')});
+const pn=()=>S.scout.petName||'your pet';
+
+/* progress logic */
+function weekFull(i){const w=S.m1.log[i]||{};return Object.values(w).filter(Boolean).length>=Math.min(3,pet().chores.length)}
+function weeksDone(){let n=0;for(let i=0;i<WEEKS;i++)if(weekFull(i))n++;return n}
+function reportWords(){const r=S.m2;return ['others','care','feeding','housing','facts','why','laws'].reduce((a,k)=>a+words(r[k]),0)}
+function prog(id){
+  if(id==='m1'){const parts=[S.m1.approved,S.m1.smApproved,!!S.m1.start];return Math.round(((parts.filter(Boolean).length*2)+weeksDone())/(6+WEEKS)*100)}
+  if(id==='m2'){const r=S.m2,filled=['care','feeding','housing','facts','why'].filter(k=>words(r[k])>0).length;return Math.min(100,Math.round((Math.min(reportWords(),200)/200)*80+filled*4))}
+  if(id==='m3'){const m=S.m3;const parts=[m.approved,!!m.title.trim(),!!m.n1.trim(),!!m.n2.trim(),!!m.n3.trim()];return Math.round(parts.filter(Boolean).length/5*100)}
+  if(id==='m4'){const m=S.m4;if(m.choice==='show'){const p=[m.showName,m.showDate,m.showWhat].filter(x=>String(x).trim()).length;return Math.round(p/3*100)}
+    if(m.choice==='tricks'){const t=m.tricks.reduce((a,x)=>a+(x.name.trim()?1:0)+(x.steps.trim()?1:0),0);return Math.round(t/6*100)}return 0}
+  if(id==='m5'){const m=S.m5;if(!m.choice)return 0;const keys=m.choice==='career'?['topic','training','costs','money','duties','why']:['topic','training','costs','orgs','goalShort','goalLong'];return Math.round(keys.filter(k=>m[k].trim()).length/keys.length*100)}
+  return 0}
+const done=id=>prog(id)>=100;
+const parentDone=()=>S.parent.care&&S.parent.safe&&S.parent.name.trim()&&(S.parent.email.trim()||S.parent.phone.trim());
+function summaryRow(){return{name:S.scout.name,email:S.scout.email,parentEmail:S.scout.parentEmail,troop:S.scout.troop,bsaId:S.scout.bsaId,petName:S.scout.petName,petTypes:pet().label,
+  missions:MISSIONS.filter(m=>done(m.id)).length,weeks:weeksDone(),parentSigned:!!parentDone()}}
+const fmtDate=iso=>{try{return new Date(iso).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}catch(e){return iso}};
+const okEmail=v=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(v||'').trim());
+const myLink=()=>BOOT.url&&CODE?BOOT.url+'?trail='+CODE:'';
+
+function header(){
+  const n=MISSIONS.filter(m=>done(m.id)).length;
+  document.getElementById('hdrName').textContent=S.scout.name?`${S.scout.name} & ${pn()}`:'Welcome, Scout';
+  document.getElementById('hdrLabel').textContent=S.scout.pets.length?`Pets Merit Badge · ${n} of 5 missions`:'Pets Merit Badge';
+  document.getElementById('hdrMap').hidden=(view==='map'||view==='welcome'||!CODE);
+  document.getElementById('hdrLoad').hidden=(view==='load');
+}
+
+/* views */
+const official={
+  m1:'Present evidence that you have cared for a pet for four months. Get approval before you start. (Work done for other merit badges cannot be used.)',
+  m2:'Write in 200 words or more about the care, feeding, and housing of your pet. Tell some interesting facts about it. Tell why you have this kind of pet. Give local laws, if any, relating to the pet you keep.',
+  m3:'Show that you have read a book or pamphlet, approved by your counselor, about your kind of pet. Discuss with your counselor what you have learned from what you read.',
+  m4:'Do ONE of the following: (a) Show your pet in a pet show. (b) Train a pet in three or more tricks or special abilities.',
+  m5:'Do ONE of the following: (a) Explore careers related to this merit badge. Research one career: training and education, costs, job prospects, salary, job duties, and career advancement. Discuss with your counselor. (b) Explore how you could use what you learned to pursue a hobby or healthy lifestyle. Research training, expenses, and organizations that support it. Discuss your short-term and long-term goals with your counselor.'
+};
+const offBox=id=>`<details class="official"><summary>Official requirement wording</summary><p style="margin-top:6px">${official[id]}</p></details>`;
+const ta=(path,ph,rows=4)=>`<textarea id="${path}" data-bind="${path}" rows="${rows}" placeholder="${esc(ph)}">${esc(getP(path))}</textarea>`;
+const inp=(path,ph,type='text')=>`<input type="${type}" id="${path}" data-bind="${path}" value="${esc(getP(path))}" placeholder="${esc(ph)}">`;
+const chk=(path,text)=>`<label class="check"><input type="checkbox" id="${path}" data-bind="${path}" ${getP(path)?'checked':''}> <span>${text}</span></label>`;
+const pbar=id=>`<div class="row" style="gap:12px"><div class="bar" style="flex:1"><i style="width:${prog(id)}%"></i></div><span class="wc" data-prog="${id}">${prog(id)}%</span></div>`;
+function pageHead(m,extra=''){return `<div class="head"><span class="label">Requirement ${m.req}</span><h2>${m.title}</h2><p class="muted">${m.blurb}</p>${extra}</div>${pbar(m.id)}`}
+function nav(i){const prev=i>0?MISSIONS[i-1]:null,next=MISSIONS[i+1];
+  return `<div class="navrow"><button class="btn ghost" data-go="${prev?prev.id:'map'}">${prev?'← '+prev.title:'← Trail map'}</button><button class="btn primary" data-go="${next?next.id:'parent'}">${next?next.title+' →':'Parent sign-off →'}</button></div>`}
+
+function vWelcome(){
+  return `<section class="hero">
+    <span class="label">Scouts BSA · 2026 requirements</span>
+    <h1>The Pets Merit Badge Trail</h1>
+    <p style="max-width:62ch">Five missions stand between you and the Pets merit badge. You'll keep a care log, become your pet's expert, and maybe teach them a trick or three. Your parent signs off at the end. Pick your pet to start.</p>
+    <p class="joke">Gremlin owners: no water, no snacks after midnight. You already know why.</p>
+  </section>
+  <section class="page">
+    <div class="section"><h3>What kind of pet?</h3>
+      <p class="muted">Pick all that apply.</p>
+      <div class="pets">${Object.entries(PETS).map(([k,p])=>`<button class="pet" data-pet="${k}" aria-pressed="${S.scout.pets.includes(k)}"><span class="ico">${p.ico}</span><b>${p.label}</b></button>`).join('')}</div>
+      <label class="f" id="otherWrap" ${S.scout.pets.includes('other')?'':'hidden'}>What kind of animal are we talkin' here? ${inp('scout.otherKind','e.g. Llama, hedgehog, hermit crab')}</label></div>
+    <div class="fields">
+      <label class="f">Your name ${inp('scout.name','First and last name')}</label>
+      <label class="f"><span>Your pet's name<br><span class="muted" style="font-weight:400;font-size:.88rem">(please pick one, you can tell me about the others later)</span></span>${inp('scout.petName','e.g. Biscuit')}</label>
+      <label class="f">Troop & town ${inp('scout.troop','Troop 151 Broomall PA')}</label>
+      <label class="f">BSA ID (Required if outside Troop 151) ${inp('scout.bsaId','From your Scoutbook')}</label>
+      <label class="f">Your e-mail (required) ${inp('scout.email','you@example.com','email')}</label>
+      <label class="f">Parent's e-mail (required) ${inp('scout.parentEmail','parent@example.com','email')}</label>
+    </div>
+    <div class="row">${CODE?'<button class="btn primary" id="backBtn">Back to my trail →</button>':'<button class="btn primary" id="startBtn">Hit the trail →</button>'}</div>
+  </section>
+  ${CODE?'':`<section class="page"><div class="section"><h3>Already started?</h3>
+    <p class="muted">Enter your trail code to pick up where you left off.</p>
+    <div class="row"><input type="text" id="resumeCode" placeholder="ABCD-EFGH" autocomplete="off" autocapitalize="characters" style="max-width:220px"><button class="btn" id="resumeBtn">Continue my trail</button></div>
+    <p class="muted">Lost your code? Text Mr. Ruff at <span class="contact">484-459-9085</span> and he can look it up.</p></div></section>`}`}
+
+function vMap(){
+  return `<section class="hero" style="padding-top:20px"><span class="label">Your trail</span><h1>${esc(pn())}'s Trail</h1>
+    <p class="muted">Tap/click any stop. You can do them in any order, but start with Requirement 1/ Step 1 so I know you've started.</p></section>
+  <section class="page codecard"><div class="head"><span class="label">Your trail code</span><p class="code">${esc(fmtCode(CODE))}</p>
+    <p class="muted">Write this code down or save your link. Use it to pick up where you left off on any computer or phone. Lost it? Text Mr. Ruff and he can look it up.</p></div>
+    ${myLink()?`<div class="row"><span class="contact linkbox" id="myLink">${esc(myLink())}</span><button class="btn" id="copyLink">Copy my link</button></div>`:''}</section>
+  <section class="trail">${MISSIONS.map(m=>{const p=prog(m.id),st=p>=100?'done':p>0?'going':'todo';
+    return `<button class="stop ${st}" data-go="${m.id}"><span class="dot">${p>=100?'✓':m.req}</span><span class="card"><span class="label">Requirement ${m.req}</span><h3>${m.title}</h3><span class="muted">${m.blurb}</span></span><span class="state">${p>=100?'Stamped':p>0?p+'% there':'Not started'}</span></button>`}).join('')}
+    <button class="stop ${parentDone()?'done':'todo'}" data-go="parent"><span class="dot">P</span><span class="card"><span class="label">Last stop</span><h3>Parent Sign-Off</h3><span class="muted">A parent confirms the care and checks your work.</span></span><span class="state">${parentDone()?'Signed':'Waiting'}</span></button>
+  </section>
+  <div class="row"><button class="btn primary" data-go="summary">Submit to Mr. Ruff</button><button class="btn ghost" data-go="welcome">Edit my info</button><button class="btn ghost" id="resetBtn">Start a new trail</button></div>
+  <div id="resetConfirm" hidden class="page"><p><b>Start a new trail on this device?</b> Your current trail stays saved. You can come back to it any time with code <b>${esc(fmtCode(CODE))}</b>.</p><div class="row"><button class="btn primary" id="resetYes">Yes, start new</button><button class="btn ghost" id="resetNo">Keep my trail</button></div></div>`}
+
+function weekLabel(i){return 'Week '+(i+1)}
+function vM1(){const m=MISSIONS[0],ch=pet().chores;
+  return `<section class="page">${pageHead(m)}${offBox('m1')}
+  <div class="section"><h3>Step 1 · I'm ready to start and have talked to my parents about it</h3>
+    ${chk('m1.approved',"I've talked to my parents and am ready to help out more.")}
+    ${chk('m1.smApproved',"I've talked with my Scoutmaster or Advancement Chair and they have approved me to work on this Merit Badge.")}
+    <label class="f" style="max-width:260px">My care quest started on ${inp('m1.start','','date')}</label>
+    <p>Please contact me at e-mail: <span class="contact">cjruff@verizon.net</span> or text: <span class="contact">484-459-9085</span>. <b>Always include at least one parent on anything you send!</b></p></div>
+  <div class="section"><h3>Step 2 · Weekly care log</h3>
+    <p class="muted">Check a job if you did it most days that week (or did it that week, for weekly jobs). Three or more checks earns the week a gold stamp. You need ${WEEKS} stamps, about 4 months.</p>
+    <p><b class="wc ${weeksDone()>=WEEKS?'ok':''}" id="wkCount">${weeksDone()} of ${WEEKS} weeks stamped</b></p>
+    <div class="weeks"><table class="log"><thead><tr><th>Week</th>${ch.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>
+    ${Array.from({length:WEEKS},(_,i)=>`<tr class="${weekFull(i)?'full':''}" data-wk="${i}"><td><span class="wkstamp"></span>${weekLabel(i)}</td>${ch.map(c=>`<td><input type="checkbox" aria-label="${c}, week ${i+1}" data-log="${i}|${esc(c)}" ${(S.m1.log[i]||{})[c]?'checked':''}></td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <label class="f">What "Other" jobs did you do? <span class="muted" style="font-weight:400;font-size:.9rem">Example: gave ${esc(S.scout.petName||'my pet')} a bath, trimmed nails, went to the vet.</span>${ta('m1.otherNotes','Other jobs I did…',2)}</label>
+    <p class="joke">${pet().fact}</p></div>
+  <div class="section"><h3>Bonus · 3 acts of kindness</h3><p class="muted"><b>Fun Fact:</b> The 6th law of Baden-Powell&#39;s original Scout Law in 1908 (before Boy Scouts came to America) was "A Scout is a friend to animals." That law was the basis for "A Scout is Kind" in our BSA Scout Law.</p>
+    <p class="muted">Show how much you love your pet by giving a couple of examples of how you are a friend to your pet. Example: "I cuddled ${esc(S.scout.petName||'[your pet\'s name]')} during the thunderstorm."</p>
+    ${[0,1,2].map(i=>inp('m1.kind.'+i,'Act of kindness #'+(i+1))).join('')}</div>
+  ${nav(0)}</section>`}
+
+function vM2(){const m=MISSIONS[1],w=reportWords();
+  const sec=(k,t,hint,rows=4)=>`<label class="f"><span>${t} <span class="muted wc" data-wc="${k}">· ${words(S.m2[k])} words</span></span><span class="muted" style="font-weight:400;font-size:.9rem">${hint}</span>${ta('m2.'+k,'Write here…',rows)}</label>`;
+  return `<section class="page">${pageHead(m)}${offBox('m2')}
+  <p>Build your report one piece at a time. Total so far: <b class="wc ${w>=200?'ok':'no'}" id="totWc">${w} / 200 words</b></p>
+  ${sec('others','Other pets','You mentioned '+esc(pn())+'. Please take a moment to tell me more about your other pets, if you have them. The sections below only mention '+esc(pn())+', but if you have more pets, include what you are doing for all of them.',3)}
+  ${sec('care','Care','What do you do every day and every week for '+esc(pn())+'? Grooming, exercise, cleaning?')}
+  ${sec('feeding','Feeding','What does '+esc(pn())+' eat? How much and how often? Any foods that are dangerous?')}
+  ${sec('housing','Housing','Where does '+esc(pn())+' live and sleep? How do you keep it clean and safe?')}
+  ${sec('facts','Interesting facts','Two or three cool facts about your kind of pet.',3)}
+  ${sec('why','Why this pet?','Why does your family have this kind of pet?',3)}
+  ${sec('laws','Local laws','Any laws where you live? If there are none, say so.',3)}
+  <p class="official" style="border-left-color:var(--sky);background:var(--forest-soft)"><b>Law hint:</b> ${pet().law}</p>
+  <p class="joke">If your pet is a Tiger, this section may get interesting. Mr. Ruff will need to talk to your parents.</p>
+  ${nav(1)}</section>`}
+
+function vM3(){const m=MISSIONS[2];
+  return `<section class="page">${pageHead(m)}${offBox('m3')}
+  <div class="section"><h3>Pick your reading</h3>${chk('m3.approved','My parent approved this book, pamphlet or article. (subject to Mr. Ruff&#39;s final approval)')}
+    <div class="fields"><label class="f">Title ${inp('m3.title','e.g. the Pets merit badge pamphlet')}</label><label class="f">Author or website ${inp('m3.source','Author or URL')}</label></div>
+    <p class="muted">The Pets merit badge pamphlet counts. Online articles need a parent's OK.</p></div>
+  <div class="section"><h3>Detective notes</h3><p class="muted">Write 3 things you learned. These are your talking points with Mr. Ruff.</p>
+    <label class="f">Clue #1 · Something about health or food ${ta('m3.n1','I learned that…',3)}</label>
+    <label class="f">Clue #2 · Something about behavior ${ta('m3.n2','I learned that…',3)}</label>
+    <label class="f">Clue #3 · Something that surprised me ${ta('m3.n3','I was surprised that…',3)}</label></div>
+  ${nav(2)}</section>`}
+
+function vM4(){const m=MISSIONS[3],c=S.m4.choice;
+  let body='';
+  if(c==='show')body=`<div class="fields"><label class="f">Name of the pet show ${inp('m4.showName','e.g. Township Pet Parade')}</label><label class="f">Date ${inp('m4.showDate','','date')}</label></div>
+    <label class="f">What happened? How did you get ${esc(pn())} ready? ${ta('m4.showWhat','We practiced… On show day…')}</label><p class="muted">Snap a photo to show Mr. Ruff.</p>`;
+  if(c==='tricks')body=`<p class="joke">Mr. Ruff is very open-minded. Your Llama doesn't need to play cards. Coming when called counts. Fish trained to swim to the feeding corner count too.</p>
+    ${S.m4.tricks.map((t,i)=>`<div class="trick"><div style="display:grid;gap:8px;min-width:0"><label class="f">Trick #${i+1} ${inp('m4.tricks.'+i+'.name',['Come when called','Sit','Go to bed'][i])}</label>
+    <label class="f">How I taught it ${inp('m4.tricks.'+i+'.steps','First I… then I…')}</label>
+</div></div>`).join('')}`;
+  return `<section class="page">${pageHead(m)}${offBox('m4')}
+  <div class="choices"><button class="choice" data-choice="m4|show" aria-pressed="${c==='show'}"><b>Pet show</b><span class="muted">Enter ${esc(pn())} in a local pet show.</span></button>
+  <button class="choice" data-choice="m4|tricks" aria-pressed="${c==='tricks'}"><b>Trick trainer (most of us)</b><span class="muted">Teach ${esc(pn())} 3 tricks or special abilities.</span></button></div>
+  ${body}${nav(3)}</section>`}
+
+function vM5(){const m=MISSIONS[4],c=S.m5.choice;let body='';
+  if(c==='career')body=`<p class="muted">Ideas: veterinarian, vet tech, groomer, animal trainer, shelter worker, animal control officer, pet sitter, dog walker. With a parent's OK, you could interview one.</p>
+    <div class="fields"><label class="f">Career I picked ${inp('m5.topic','e.g. Veterinary technician')}</label><label class="f">Salary & job outlook ${inp('m5.money','About how much? Are jobs growing?')}</label></div>
+    <label class="f">Training and education needed ${ta('m5.training','School, certificates, licenses…',3)}</label>
+    <label class="f">What it costs to get there ${ta('m5.costs','College, training programs…',2)}</label>
+    <label class="f">Job duties and ways to move up ${ta('m5.duties','A normal day looks like… Later you could…',3)}</label>
+    <label class="f">What makes it interesting to me ${ta('m5.why','I like that…',2)}</label>`;
+  if(c==='hobby')body=`<p class="muted">Ideas: dog agility, obedience classes, 4-H animal projects, pet photography, shelter volunteering, hiking with your dog.</p>
+    <label class="f">Hobby or healthy-lifestyle activity ${inp('m5.topic','e.g. Hiking with my dog')}</label>
+    <label class="f">Training needed ${ta('m5.training','Classes, practice, gear to learn…',2)}</label>
+    <label class="f">Costs ${ta('m5.costs','Equipment, fees, memberships…',2)}</label>
+    <label class="f">Clubs or organizations that support it ${ta('m5.orgs','e.g. a local kennel club or 4-H',2)}</label>
+    <div class="fields"><label class="f">Short-term goal ${ta('m5.goalShort','In the next month I want to…',2)}</label><label class="f">Long-term goal ${ta('m5.goalLong','In a year or more I want to…',2)}</label></div>`;
+  return `<section class="page">${pageHead(m)}${offBox('m5')}
+  <div class="choices"><button class="choice" data-choice="m5|career" aria-pressed="${c==='career'}"><b>Pet career</b><span class="muted">Research a job working with animals.</span></button>
+  <button class="choice" data-choice="m5|hobby" aria-pressed="${c==='hobby'}"><b>Pet hobby</b><span class="muted">Plan a hobby or healthy activity with your pet.</span></button></div>
+  ${body}${nav(4)}</section>`}
+
+function vParent(){const n=MISSIONS.filter(m=>done(m.id)).length;
+  return `<section class="page"><div class="head"><span class="label">For parents & guardians</span><h2>Parent Sign-Off</h2>
+  <p class="muted">Thanks for working with your Scout on this Merit Badge. Please look over their work &amp; confirm below. ${esc(S.scout.name||'Your Scout')} has finished <b>${n} of 5</b> missions and stamped <b>${weeksDone()} of ${WEEKS}</b> care weeks.</p>
+  <p class="muted">I truly hope this Merit Badge has not only given you more help caring for your family pet(s), but has also strengthened your Scout's bond with them. This Merit Badge was created and is continually offered because "Be kind to animals" should be a universal character trait.</p></div>
+  <div class="section">${chk('parent.care',`I confirm ${esc(S.scout.name||'my Scout')} personally cared for ${esc(pn())} for at least four months, as shown in the care log.`)}
+  ${chk('parent.safe','I approved any online reading, interviews or visits, and the pet was treated kindly during training.')}</div>
+  <div class="fields"><label class="f">Parent / guardian name ${inp('parent.name','Full name')}</label><label class="f">E-mail ${inp('parent.email','name@example.com','email')}</label><label class="f">Cell phone ${inp('parent.phone','484-555-0123','tel')}</label><label class="f">Date ${inp('parent.date','','date')}</label></div>
+  <label class="f">Comments for Mr. Ruff ${ta('parent.comments','How did it go? Anything I should know?',3)}</label>
+  <label class="f">Anything about this Merit Badge App that could be improved? ${ta('parent.appFeedback','Confusing parts, missing features, ideas…',3)}</label>
+  <p class="muted" style="font-size:.9rem">Safeguarding Youth: Scouts copy a parent on every message to Mr. Ruff.</p>
+  <div class="navrow"><button class="btn ghost" data-go="m5">← Future Paths</button><button class="btn primary" data-go="summary">Review & submit →</button></div></section>`}
+
+function summaryText(){const s=S.scout,m4=S.m4,m5=S.m5;
+  const L=[];L.push('PETS MERIT BADGE — '+(s.name||'(name)'),'Troop: '+(s.troop||'—')+'   BSA ID: '+(s.bsaId||'—'),'Scout e-mail: '+(s.email||'—')+'   Parent e-mail: '+(s.parentEmail||'—'),'Pet: '+pn()+' ('+pet().label+')','');
+  L.push('REQ 1 · CARE (started '+(S.m1.start||'—')+', ready & parents OK: '+(S.m1.approved?'yes':'no')+', Scoutmaster/Advancement Chair approved: '+(S.m1.smApproved?'yes':'no')+')','Weeks stamped: '+weeksDone()+' of '+WEEKS);
+  for(let i=0;i<WEEKS;i++){const w=S.m1.log[i]||{};const j=Object.keys(w).filter(k=>w[k]);if(j.length)L.push('  '+weekLabel(i)+': '+j.join(', '))}
+  if(S.m1.otherNotes.trim())L.push('Other jobs: '+S.m1.otherNotes.trim());
+  const k=S.m1.kind.filter(x=>x.trim());if(k.length)L.push('Acts of kindness: '+k.join(' | '));
+  L.push('','REQ 2 · REPORT ('+reportWords()+' words)');[['others','Other pets'],['care','Care'],['feeding','Feeding'],['housing','Housing'],['facts','Facts'],['why','Why this pet'],['laws','Local laws']].forEach(([key,t])=>L.push(t+': '+(S.m2[key]||'—')));
+  L.push('','REQ 3 · READING: '+(S.m3.title||'—')+(S.m3.source?' ('+S.m3.source+')':'')+'   parent approved: '+(S.m3.approved?'yes':'no'));[S.m3.n1,S.m3.n2,S.m3.n3].forEach((n,i)=>n&&L.push('  Learned #'+(i+1)+': '+n));
+  L.push('','REQ 4 · '+(m4.choice==='show'?'PET SHOW: '+m4.showName+' on '+m4.showDate+'\n  '+m4.showWhat:m4.choice==='tricks'?'TRICKS':'—'));
+  if(m4.choice==='tricks')m4.tricks.forEach(t=>t.name&&L.push('  '+t.name+': '+t.steps));
+  L.push('','REQ 5 · '+(m5.choice==='career'?'CAREER: '+m5.topic:m5.choice==='hobby'?'HOBBY: '+m5.topic:'—'));
+  ['training','costs','money','duties','orgs','goalShort','goalLong','why'].forEach(x=>m5[x]&&L.push('  '+x+': '+m5[x]));
+  L.push('','PARENT SIGN-OFF: '+(parentDone()?S.parent.name+' on '+(S.parent.date||'—'):'not signed yet'));
+  if(S.parent.email||S.parent.phone)L.push('Parent contact: '+[S.parent.email,S.parent.phone].filter(Boolean).join('  /  '));
+  if(S.parent.comments)L.push('Parent comments: '+S.parent.comments);
+  if(S.parent.appFeedback)L.push('App feedback: '+S.parent.appFeedback);
+  return L.join('\n')}
+function missing(){const out=MISSIONS.filter(m=>!done(m.id)).map(m=>({go:m.id,t:'Requirement '+m.req+' · '+m.title+' ('+prog(m.id)+'%)'}));
+  if(!parentDone())out.push({go:'parent',t:'Parent Sign-Off'});return out}
+function vSummary(){const miss=missing();
+  if(miss.length)return `<section class="page"><div class="head"><span class="label">Submit to Mr. Ruff</span><h2>Almost there!</h2>
+  <p class="muted">You can submit once every mission is stamped and a parent has signed off. Your work is saved as you go, so finish these whenever you're ready:</p></div>
+  <div class="trail" style="padding-left:0">${miss.map(x=>`<button class="btn ghost" style="justify-self:start;text-align:left" data-go="${x.go}">${esc(x.t)} →</button>`).join('')}</div>
+  <div class="navrow"><button class="btn ghost" data-go="map">← Trail map</button><button class="btn primary" disabled style="opacity:.45;cursor:not-allowed">Submit (locked)</button></div></section>`;
+  const sub=S.meta.submittedAt,pe=S.parent.email.trim();
+  return `<section class="page"><div class="head"><span class="label">Submit to Mr. Ruff</span><h2>${sub?'Submitted!':'Every mission stamped!'}</h2>
+  <p class="muted">${sub?`Mr. Ruff got your report by e-mail on ${esc(fmtDate(sub))}${pe?', and your parent was copied':''}. He'll be in touch about your merit badge discussion. If you change anything, you can submit again.`:`Nice work. When you hit Submit, Mr. Ruff gets your whole report by e-mail${pe?', with <span class="contact">'+esc(pe)+'</span> copied':''}.`}</p></div>
+  <div class="row"><button class="btn primary" id="submitBtn">${sub?'Submit again':'Submit to Mr. Ruff'}</button><button class="btn ghost" id="copyBtn">Copy report</button></div>
+  <p class="official" id="submitMsg" hidden></p>
+  <pre class="summary" id="sumText">${esc(summaryText())}</pre>
+  <div class="navrow"><button class="btn ghost" data-go="map">← Trail map</button></div></section>`}
+
+function vLoad(){
+  return `<section class="page"><div class="head"><span class="label">Load a trail</span><h2>Pick up a trail</h2>
+    <p class="muted">Enter a trail code to open that trail on this device.${CODE?` Your current trail (<b>${esc(fmtCode(CODE))}</b>) stays saved and you can load it again any time.`:''}</p></div>
+    <div class="row"><input type="text" id="resumeCode" placeholder="ABCD-EFGH" autocomplete="off" autocapitalize="characters" style="max-width:220px"><button class="btn primary" id="resumeBtn">Continue my trail</button></div>
+    <p class="muted">Lost your code? Text Mr. Ruff at <span class="contact">484-459-9085</span> and he can look it up.</p>
+    <div class="navrow"><button class="btn ghost" data-go="${CODE?'map':'welcome'}">← Back</button></div></section>`}
+
+const VIEWS={load:vLoad,welcome:vWelcome,map:vMap,m1:vM1,m2:vM2,m3:vM3,m4:vM4,m5:vM5,parent:vParent,summary:vSummary};
+function render(scroll=true){document.getElementById('app').innerHTML=VIEWS[view]();header();if(scroll)window.scrollTo({top:0})}
+function go(v){view=v;render()}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,1800)}
+
+function liveUpdate(){
+  document.querySelectorAll('[data-prog]').forEach(e=>e.textContent=prog(e.dataset.prog)+'%');
+  document.querySelectorAll('.page .bar i').forEach(i=>{const id=view;if(VIEWS[id]&&/^m\d$/.test(id))i.style.width=prog(id)+'%'});
+  if(view==='m2'){const w=reportWords(),t=document.getElementById('totWc');if(t){t.textContent=w+' / 200 words';t.className='wc '+(w>=200?'ok':'no')}
+    document.querySelectorAll('[data-wc]').forEach(e=>e.textContent='· '+words(S.m2[e.dataset.wc])+' words')}
+  if(view==='m1'){document.getElementById('wkCount').textContent=weeksDone()+' of '+WEEKS+' weeks stamped';
+    document.querySelectorAll('tr[data-wk]').forEach(r=>r.classList.toggle('full',weekFull(+r.dataset.wk)))}
+  header()}
+
+document.addEventListener('input',e=>{const b=e.target.dataset.bind;if(!b)return;
+  setP(b,e.target.type==='checkbox'?e.target.checked:e.target.value);
+  if(b==='m1.start'&&view==='m1'){render(false);return}
+  liveUpdate()});
+document.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&e.target.id==='scout.troop'&&!e.target.value.trim()){e.target.value='Troop 151 Broomall PA';setP('scout.troop',e.target.value)}});
+document.addEventListener('change',e=>{const l=e.target.dataset.log;if(!l)return;const[i,c]=l.split('|');S.m1.log[i]=S.m1.log[i]||{};S.m1.log[i][c]=e.target.checked;save();liveUpdate()});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.pet){const k=t.dataset.pet,a=S.scout.pets,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);save();t.setAttribute('aria-pressed',i<0);document.getElementById('otherWrap').hidden=!a.includes('other');if(k==='other'&&i<0)document.getElementById('scout.otherKind').focus();return}
+  if(t.dataset.choice){const[m,v]=t.dataset.choice.split('|');S[m].choice=v;save();render(false);return}
+  if(t.id==='hdrMap'){go('map');return}
+  if(t.id==='hdrLoad'){go('load');setTimeout(()=>document.getElementById('resumeCode')?.focus(),0);return}
+  if(t.id==='startBtn'||t.id==='backBtn'){if(!S.scout.pets.length){toast('Pick your kind of pet first');return}if(!S.scout.name.trim()){toast('Add your name first');return}
+    if(!okEmail(S.scout.email)){toast('Add your e-mail first');document.getElementById('scout.email').focus();return}
+    if(!okEmail(S.scout.parentEmail)){toast("Add a parent's e-mail first");document.getElementById('scout.parentEmail').focus();return}
+    if(!S.parent.email.trim()){S.parent.email=S.scout.parentEmail.trim()}
+    if(CODE){save();go('map');return}
+    t.disabled=true;t.textContent='Setting up your trail…';
+    call('startTrail',JSON.stringify(S),summaryRow()).then(r=>{CODE=r.code;saveLocal();setSave('Saved ✓');go('map');toast('Trail saved! Your code is '+fmtCode(CODE))})
+      .catch(()=>{t.disabled=false;t.textContent='Hit the trail →';toast("Couldn't reach Google. Check your internet and try again.")});return}
+  if(t.id==='resumeBtn'){resume(t);return}
+  if(t.id==='copyLink'){copyText(myLink(),document.getElementById('myLink'),'Link copied');return}
+  if(t.id==='submitBtn'){submit(t);return}
+  if(t.id==='retryBoot'){boot();return}
+  if(t.id==='resetBtn'){document.getElementById('resetConfirm').hidden=false;return}
+  if(t.id==='resetNo'){document.getElementById('resetConfirm').hidden=true;return}
+  if(t.id==='resetYes'){flush();CODE='';S=blank();saveLocal();setSave('');go('welcome');return}
+  if(t.id==='copyBtn'){copyText(summaryText(),document.getElementById('sumText'),'Report copied')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='resumeCode'){e.preventDefault();resume(document.getElementById('resumeBtn'))}});
+
+function copyText(txt,el,msg){const sel=()=>{if(!el)return;const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Press Ctrl+C (or ⌘C) to copy')};
+  try{navigator.clipboard.writeText(txt).then(()=>toast(msg),sel)}catch(e){sel()}}
+
+function resume(btn){const c=cleanCode(document.getElementById('resumeCode').value);
+  if(c.length!==8){toast('Trail codes have 8 letters and numbers');return}
+  if(c===CODE){go('map');return}
+  flush();btn.disabled=true;btn.textContent='Looking…';
+  call('loadTrail',c).then(r=>{if(r&&r.ok){CODE=c;S=normalize(JSON.parse(r.state));saveLocal();setSave('Saved ✓');go('map');toast('Welcome back!')}
+    else{btn.disabled=false;btn.textContent='Continue my trail';toast('No trail with that code. Check it and try again.')}})
+   .catch(()=>{btn.disabled=false;btn.textContent='Continue my trail';toast("Couldn't reach Google. Check your internet.")})}
+
+function submit(btn){if(missing().length){render();return}
+  const msg=document.getElementById('submitMsg');msg.hidden=true;
+  btn.disabled=true;btn.textContent='Sending…';
+  const fail=m=>{btn.disabled=false;btn.textContent='Try again';msg.hidden=false;
+    msg.innerHTML=esc(m||"Couldn't send your report.")+' You can also copy your report and e-mail it to <span class="contact">cjruff@verizon.net</span>, with a parent copied.'};
+  call('submitTrail',CODE,JSON.stringify(S),summaryRow(),summaryText())
+    .then(r=>{if(r&&r.ok){S.meta.submittedAt=r.submittedAt;save();render();toast('Sent to Mr. Ruff!')}else fail(r&&r.error)})
+    .catch(e=>fail(e&&e.message))}
+
+async function boot(){
+  document.getElementById('footCat').src=document.getElementById('hdrCat').src;
+  syncUrl();
+  if(!CODE){view='welcome';render();return}
+  document.getElementById('app').innerHTML='<section class="page"><h2>Loading your trail…</h2><p class="muted">Trail '+esc(fmtCode(CODE))+'</p></section>';
+  try{const r=await call('loadTrail',CODE);
+    if(r&&r.ok){S=normalize(JSON.parse(r.state));saveLocal();view='map';render();setSave('Saved ✓');return}
+    const bad=fmtCode(CODE);CODE='';S=blank();saveLocal();view='welcome';render();toast('We couldn\'t find trail '+bad);
+  }catch(e){document.getElementById('app').innerHTML='<section class="page"><h2>Can\'t reach your trail</h2><p class="muted">Check your internet connection, then try again.</p><div class="row"><button class="btn primary" id="retryBoot">Try again</button></div></section>'}
+}
+boot();
+</script>
+</body></html>
