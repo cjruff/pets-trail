@@ -311,13 +311,13 @@ function vWelcome(){
   ${CODE?'':`<section class="page"><div class="section"><h3>Already started?</h3>
     <p class="muted">Enter your trail code to pick up where you left off.</p>
     <div class="row"><input type="text" id="resumeCode" placeholder="ABCD-EFGH" autocomplete="off" autocapitalize="characters" style="max-width:220px"><button class="btn" id="resumeBtn">Continue my trail</button></div>
-    <p class="muted">Lost your code? Text Mr. Ruff at <span class="contact">484-459-9085</span> and he can look it up.</p></div></section>`}`}
+    <p class="muted">Lost your code? Text Mr. Ruff at <span class="contact">484-459-9085</span> and he can look it up. Please be sure to include a parent or guardian on all communication!</p></div></section>`}`}
 
 function vMap(){
   return `<section class="hero" style="padding-top:20px"><span class="label">Your trail</span><h1>${esc(pn())}'s Trail</h1>
     <p class="muted">Tap/click any stop. You can do them in any order, but start with Requirement 1/ Step 1 so I know you've started.</p></section>
   <section class="page codecard"><div class="head"><span class="label">Your trail code</span><p class="code">${esc(fmtCode(CODE))}</p>
-    <p class="muted">Write this code down or save your link. Use it to pick up where you left off on any computer or phone. Lost it? Text Mr. Ruff and he can look it up.</p></div>
+    <p class="muted">Write this code down or save your link. Use it to pick up where you left off on any computer or phone. Lost it? Text Mr. Ruff and he can look it up. Please be sure to include a parent or guardian on all communication!</p></div>
     ${myLink()?`<div class="row"><span class="contact linkbox" id="myLink">${esc(myLink())}</span><button class="btn" id="copyLink">Copy my link</button></div>`:''}</section>
   <section class="trail">${MISSIONS.map(m=>{const p=prog(m.id),st=p>=100?'done':p>0?'going':'todo';
     return `<button class="stop ${st}" data-go="${m.id}"><span class="dot">${p>=100?'✓':m.req}</span><span class="card"><span class="label">Requirement ${m.req}</span><h3>${m.title}</h3><span class="muted">${m.blurb}</span></span><span class="state">${p>=100?'Stamped':p>0?p+'% there':'Not started'}</span></button>`}).join('')}
@@ -452,7 +452,7 @@ function vLoad(){
   return `<section class="page"><div class="head"><span class="label">Load a trail</span><h2>Pick up a trail</h2>
     <p class="muted">Enter a trail code to open that trail on this device.${CODE?` Your current trail (<b>${esc(fmtCode(CODE))}</b>) stays saved and you can load it again any time.`:''}</p></div>
     <div class="row"><input type="text" id="resumeCode" placeholder="ABCD-EFGH" autocomplete="off" autocapitalize="characters" style="max-width:220px"><button class="btn primary" id="resumeBtn">Continue my trail</button></div>
-    <p class="muted">Lost your code? Text Mr. Ruff at <span class="contact">484-459-9085</span> and he can look it up.</p>
+    <p class="muted">Lost your code? Text Mr. Ruff at <span class="contact">484-459-9085</span> and he can look it up. Please be sure to include a parent or guardian on all communication!</p>
     <div class="navrow"><button class="btn ghost" data-go="${CODE?'map':'welcome'}">← Back</button></div></section>`}
 
 const VIEWS={load:vLoad,welcome:vWelcome,map:vMap,m1:vM1,m2:vM2,m3:vM3,m4:vM4,m5:vM5,parent:vParent,summary:vSummary};
